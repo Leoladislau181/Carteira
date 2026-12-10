@@ -1,0 +1,290 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]*$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function userProfileExistsAfter(userId) {
+      return existsAfter(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function userProfileExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function accountExistsAfter(userId, accountId) {
+      return existsAfter(/databases/$(database)/documents/users/$(userId)/accounts/$(accountId));
+    }
+
+    function cardExistsAfter(userId, cardId) {
+      return existsAfter(/databases/$(database)/documents/users/$(userId)/cards/$(cardId));
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'currency', 'seededDemo', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'currency', 'seededDemo', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.currency in ['BRL', 'USD', 'EUR']
+        && data.seededDemo is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAccount(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'institution', 'type', 'balanceCents', 'accent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'institution', 'type', 'balanceCents', 'accent', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 80
+        && data.type in ['checking', 'savings', 'investment', 'cash']
+        && data.balanceCents is int
+        && data.balanceCents >= -100000000000 && data.balanceCents <= 100000000000
+        && data.accent in ['slate', 'emerald', 'indigo', 'amber', 'rose']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCard(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'brand', 'mode', 'last4', 'limitCents', 'usedCents', 'closingDay', 'dueDay', 'linkedAccountId', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'brand', 'mode', 'last4', 'limitCents', 'usedCents', 'closingDay', 'dueDay', 'linkedAccountId', 'theme', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.brand in ['visa', 'mastercard', 'elo', 'amex']
+        && data.mode in ['credit', 'debit']
+        && data.last4 is string && data.last4.size() == 4 && data.last4.matches('^[0-9]{4}$')
+        && data.limitCents is int && data.limitCents >= 0 && data.limitCents <= 100000000000
+        && data.usedCents is int && data.usedCents >= 0 && data.usedCents <= 100000000000
+        && data.closingDay is int && data.closingDay >= 1 && data.closingDay <= 31
+        && data.dueDay is int && data.dueDay >= 1 && data.dueDay <= 31
+        && isValidOptionalId(data.linkedAccountId)
+        && data.theme in ['obsidian', 'emerald', 'titanium', 'navy']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll(['ownerId', 'type', 'description', 'amountCents', 'category', 'date', 'accountId', 'toAccountId', 'cardId', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'type', 'description', 'amountCents', 'category', 'date', 'accountId', 'toAccountId', 'cardId', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.type in ['income', 'expense', 'transfer']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 120
+        && data.amountCents is int && data.amountCents > 0 && data.amountCents <= 100000000000
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 50
+        && data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && isValidOptionalId(data.accountId)
+        && isValidOptionalId(data.toAccountId)
+        && isValidOptionalId(data.cardId)
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (
+          (data.type == 'income' && data.accountId != '' && data.toAccountId == '' && data.cardId == '') ||
+          (data.type == 'expense' && ((data.accountId != '' && data.cardId == '') || (data.cardId != '' && data.accountId == '')) && data.toAccountId == '') ||
+          (data.type == 'transfer' && data.accountId != '' && data.toAccountId != '' && data.accountId != data.toAccountId && data.cardId == '')
+        );
+    }
+
+    function isValidGoal(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'targetCents', 'currentCents', 'deadline', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'targetCents', 'currentCents', 'deadline', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.targetCents is int && data.targetCents > 0 && data.targetCents <= 100000000000
+        && data.currentCents is int && data.currentCents >= 0 && data.currentCents <= 100000000000
+        && data.deadline is string && data.deadline.size() <= 10 && data.deadline.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      // Strictly owner-only read; no list scanning on /users
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'currency', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['seededDemo', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Accounts subcollection
+      match /accounts/{accountId} {
+        allow get: if isValidId(userId) && isValidId(accountId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(accountId)
+          && isVerifiedOwner(userId)
+          && isValidAccount(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExistsAfter(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(accountId)
+          && isVerifiedOwner(userId)
+          && isValidAccount(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'institution', 'type', 'accent', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['balanceCents', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'institution', 'type', 'balanceCents', 'accent', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(accountId) && isVerifiedOwner(userId) && userProfileExists(userId);
+      }
+
+      // Cards subcollection
+      match /cards/{cardId} {
+        allow get: if isValidId(userId) && isValidId(cardId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(cardId)
+          && isVerifiedOwner(userId)
+          && isValidCard(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExistsAfter(userId)
+          && (incoming().linkedAccountId == '' || accountExistsAfter(userId, incoming().linkedAccountId));
+
+        allow update: if isValidId(userId)
+          && isValidId(cardId)
+          && isVerifiedOwner(userId)
+          && isValidCard(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (incoming().linkedAccountId == '' || accountExistsAfter(userId, incoming().linkedAccountId))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['usedCents', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'mode', 'last4', 'limitCents', 'closingDay', 'dueDay', 'linkedAccountId', 'theme', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(cardId) && isVerifiedOwner(userId) && userProfileExists(userId);
+      }
+
+      // Transactions subcollection
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(transactionId)
+          && isVerifiedOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExistsAfter(userId)
+          && (incoming().accountId == '' || accountExistsAfter(userId, incoming().accountId))
+          && (incoming().toAccountId == '' || accountExistsAfter(userId, incoming().toAccountId))
+          && (incoming().cardId == '' || cardExistsAfter(userId, incoming().cardId));
+
+        allow update: if isValidId(userId)
+          && isValidId(transactionId)
+          && isVerifiedOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (incoming().accountId == '' || accountExistsAfter(userId, incoming().accountId))
+          && (incoming().toAccountId == '' || accountExistsAfter(userId, incoming().toAccountId))
+          && (incoming().cardId == '' || cardExistsAfter(userId, incoming().cardId))
+          && incoming().diff(existing()).affectedKeys().hasOnly(['type', 'description', 'amountCents', 'category', 'date', 'accountId', 'toAccountId', 'cardId', 'notes', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(transactionId) && isVerifiedOwner(userId) && userProfileExists(userId);
+      }
+
+      // Goals subcollection
+      match /goals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(goalId)
+          && isVerifiedOwner(userId)
+          && isValidGoal(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userProfileExistsAfter(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(goalId)
+          && isVerifiedOwner(userId)
+          && isValidGoal(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && userProfileExists(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentCents', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'targetCents', 'deadline', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(goalId) && isVerifiedOwner(userId) && userProfileExists(userId);
+      }
+    }
+  }
+}

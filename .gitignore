@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.firebase/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+firestore-debug.log
+.env*
+!.env.example
+.vscode/
+.idea/
