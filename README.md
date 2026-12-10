@@ -63,6 +63,12 @@ npm run dev
 
 A aplicação ficará disponível em `http://localhost:3000`.
 
+## Publicação na Vercel
+
+1. Envie o repositório para o GitHub.
+2. No painel da [Vercel](https://vercel.com/new), importe o repositório (`Framework Preset: Vite`, comando `npm run build`, saída `dist`). O arquivo `vercel.json` já configura o roteamento SPA e os cabeçalhos adequados para login com popup.
+3. Após o primeiro deploy, copie o domínio gerado (ex.: `seu-projeto.vercel.app`) e adicione-o em **Firebase Console → Authentication → Settings → Authorized domains** para habilitar o login com Google em produção.
+
 ## Scripts disponíveis
 
 - `npm run dev` — Inicia o servidor Vite na porta 3000.

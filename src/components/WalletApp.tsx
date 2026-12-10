@@ -43,6 +43,7 @@ import type {
   WalletView,
 } from '../types/wallet';
 import { AccountModal } from './AccountModal';
+import { BrandMark } from './BrandMark';
 import { CardModal } from './CardModal';
 import { GoalModal, GoalMoveModal } from './GoalModal';
 import { Modal } from './Modal';
@@ -220,9 +221,9 @@ export function WalletApp({ user }: WalletAppProps) {
         <button
           type="button"
           onClick={() => setView('overview')}
-          className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] flex items-center"
+          className="whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] flex items-center"
         >
-          Carteira
+          <BrandMark size="sm" />
         </button>
 
         <nav className="hidden md:flex items-center gap-6" aria-label="Navegação principal">

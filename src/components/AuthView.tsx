@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { ArrowRight, CreditCard, Landmark, ShieldCheck, Wallet } from 'lucide-react';
 import { auth } from '../lib/firebase';
+import { BrandMark } from './BrandMark';
 
 export function AuthView() {
   const [loading, setLoading] = useState(false);
@@ -28,9 +29,7 @@ export function AuthView() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <header className="w-full border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
-          <span className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-            Carteira
-          </span>
+          <BrandMark />
           <span className="text-sm text-slate-500 whitespace-nowrap shrink-0 hidden sm:inline">
             Contas · Cartões · Fluxo de caixa
           </span>
