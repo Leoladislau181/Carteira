@@ -15,6 +15,8 @@ import { Modal } from './Modal';
 interface TransactionModalProps {
   open: boolean;
   transaction: WalletTransaction | null;
+  initialType?: TransactionType;
+  initialCardId?: string;
   accounts: WalletAccount[];
   cards: WalletCard[];
   onClose: () => void;
@@ -35,6 +37,8 @@ interface TransactionModalProps {
 export function TransactionModal({
   open,
   transaction,
+  initialType,
+  initialCardId,
   accounts,
   cards,
   onClose,
@@ -70,19 +74,26 @@ export function TransactionModal({
       setCardId(transaction.cardId || creditCards[0]?.id || '');
       setNotes(transaction.notes);
     } else {
-      setType('expense');
+      const startType: TransactionType = initialCardId ? 'expense' : initialType ?? 'expense';
+      setType(startType);
       setDescription('');
       setAmountInput('');
-      setCategory(EXPENSE_CATEGORIES[0]);
+      setCategory(
+        startType === 'income'
+          ? INCOME_CATEGORIES[0]
+          : startType === 'transfer'
+            ? TRANSFER_CATEGORIES[0]
+            : EXPENSE_CATEGORIES[0],
+      );
       setDate(todayISO());
-      setPaymentSource(accounts.length > 0 ? 'account' : 'card');
+      setPaymentSource(initialCardId ? 'card' : accounts.length > 0 ? 'account' : 'card');
       setAccountId(accounts[0]?.id ?? '');
       setToAccountId(accounts[1]?.id ?? '');
-      setCardId(creditCards[0]?.id ?? '');
+      setCardId(initialCardId || creditCards[0]?.id || '');
       setNotes('');
     }
     setError(null);
-  }, [open, transaction, accounts, cards]);
+  }, [open, transaction, initialType, initialCardId, accounts, cards]);
 
   function handleTypeChange(nextType: TransactionType) {
     setType(nextType);
@@ -239,7 +250,7 @@ export function TransactionModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Ex.: Mercado, Salário, Pix para reserva"
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           />
         </div>
 
@@ -256,7 +267,7 @@ export function TransactionModal({
               value={amountInput}
               onChange={(e) => setAmountInput(e.target.value)}
               placeholder="0,00"
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
 
@@ -270,7 +281,7 @@ export function TransactionModal({
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
         </div>
@@ -283,7 +294,7 @@ export function TransactionModal({
             id="tx-cat"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           >
             {categoriesForType.map((cat) => (
               <option key={cat} value={cat}>
@@ -328,7 +339,7 @@ export function TransactionModal({
                 aria-label="Conta de pagamento"
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -341,7 +352,7 @@ export function TransactionModal({
                 aria-label="Cartão de crédito"
                 value={cardId}
                 onChange={(e) => setCardId(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               >
                 {creditCards.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -362,7 +373,7 @@ export function TransactionModal({
               id="tx-acc-in"
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             >
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
@@ -383,7 +394,7 @@ export function TransactionModal({
                 id="tx-from"
                 value={accountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -400,7 +411,7 @@ export function TransactionModal({
                 id="tx-to"
                 value={toAccountId}
                 onChange={(e) => setToAccountId(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -423,7 +434,7 @@ export function TransactionModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Detalhes adicionais, número de parcela ou comprovante"
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700 resize-none"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600 resize-none"
           />
         </div>
 
@@ -458,7 +469,7 @@ export function TransactionModal({
             <button
               type="submit"
               disabled={saving || missingPrereqs}
-              className="px-4 py-2 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Salvando...' : 'Salvar lançamento'}
             </button>

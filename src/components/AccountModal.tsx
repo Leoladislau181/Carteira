@@ -123,7 +123,7 @@ export function AccountModal({ open, account, onClose, onSave, onDelete }: Accou
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ex.: Conta Principal, Reserva CDI"
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           />
         </div>
 
@@ -140,7 +140,7 @@ export function AccountModal({ open, account, onClose, onSave, onDelete }: Accou
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="Ex.: Nubank, Itaú, Carteira"
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
 
@@ -152,7 +152,7 @@ export function AccountModal({ open, account, onClose, onSave, onDelete }: Accou
               id="acc-type"
               value={type}
               onChange={(e) => setType(e.target.value as AccountType)}
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             >
               {(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map((key) => (
                 <option key={key} value={key}>
@@ -174,7 +174,7 @@ export function AccountModal({ open, account, onClose, onSave, onDelete }: Accou
             value={balanceInput}
             onChange={(e) => setBalanceInput(e.target.value)}
             placeholder="0,00"
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           />
         </div>
 
@@ -230,7 +230,7 @@ export function AccountModal({ open, account, onClose, onSave, onDelete }: Accou
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Salvando...' : 'Salvar conta'}
             </button>

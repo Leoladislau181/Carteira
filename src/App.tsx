@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { AuthView } from './components/AuthView';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { WalletApp } from './components/WalletApp';
 import { auth } from './lib/firebase';
 
@@ -36,6 +37,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AppRoot />
+      <OfflineIndicator />
     </ErrorBoundary>
   );
 }

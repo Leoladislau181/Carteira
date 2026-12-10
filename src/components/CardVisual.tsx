@@ -1,110 +1,177 @@
-import { Wifi } from 'lucide-react';
+import { Plus, Wifi } from 'lucide-react';
 import { formatCents } from '../lib/format';
-import { CARD_BRAND_LABELS, type CardTheme, type CurrencyCode, type WalletCard } from '../types/wallet';
+import {
+  CARD_BRAND_LABELS,
+  type CardBrand,
+  type CardTheme,
+  type CurrencyCode,
+  type WalletCard,
+} from '../types/wallet';
 
 const THEME_STYLES: Record<CardTheme, string> = {
-  obsidian: 'bg-slate-900 text-white border-slate-800',
-  emerald: 'bg-emerald-900 text-white border-emerald-800',
-  titanium: 'bg-zinc-800 text-zinc-100 border-zinc-700',
-  navy: 'bg-indigo-950 text-white border-indigo-900',
+  obsidian: 'bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#090d16] text-white',
+  emerald: 'bg-gradient-to-br from-[#064e3b] via-[#047857] to-[#022c22] text-white',
+  titanium: 'bg-gradient-to-br from-[#3f3f46] via-[#27272a] to-[#18181b] text-zinc-100',
+  navy: 'bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#0f172a] text-white',
 };
+
+function BrandBadge({ brand }: { brand: CardBrand }) {
+  if (brand === 'mastercard') {
+    return (
+      <span className="inline-flex items-center" aria-label="Mastercard">
+        <span className="w-5 h-5 rounded-full bg-rose-500/90 inline-block" />
+        <span className="w-5 h-5 rounded-full bg-amber-400/90 -ml-2 inline-block" />
+      </span>
+    );
+  }
+  return (
+    <span className="text-[11px] font-semibold tracking-wider uppercase opacity-80 font-mono">
+      {CARD_BRAND_LABELS[brand]}
+    </span>
+  );
+}
 
 interface CardVisualProps {
   card: WalletCard;
   currency: CurrencyCode;
   holderName: string;
+  hideValues?: boolean;
   onEdit?: () => void;
   onPayInvoice?: () => void;
+  onQuickExpense?: () => void;
 }
 
-export function CardVisual({ card, currency, holderName, onEdit, onPayInvoice }: CardVisualProps) {
+export function CardVisual({
+  card,
+  currency,
+  holderName,
+  hideValues = false,
+  onEdit,
+  onPayInvoice,
+  onQuickExpense,
+}: CardVisualProps) {
   const usagePct =
     card.limitCents > 0 ? Math.min(100, Math.round((card.usedCents / card.limitCents) * 100)) : 0;
   const availableCents = Math.max(0, card.limitCents - card.usedCents);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col">
-      <div className={`p-5 border-b ${THEME_STYLES[card.theme]} flex flex-col justify-between min-h-[172px]`}>
-        <div className="flex items-start justify-between gap-4">
+    <div className="surface-card rounded-3xl overflow-hidden flex flex-col p-2.5 gap-2.5">
+      <div
+        className={`relative p-5 rounded-2xl overflow-hidden ${THEME_STYLES[card.theme]} flex flex-col justify-between min-h-[184px]`}
+      >
+        {/* Ambient metallic sheen */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(255,255,255,0.18),transparent_48%)]"
+          aria-hidden="true"
+        />
+
+        <div className="relative flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate">{card.name}</p>
-            <p className="text-xs opacity-75">
+            <p className="text-base font-display font-semibold truncate">{card.name}</p>
+            <p className="text-xs opacity-75 mt-0.5">
               {card.mode === 'credit' ? 'Crédito' : 'Débito'} · {CARD_BRAND_LABELS[card.brand]}
             </p>
           </div>
-          <Wifi className="w-4 h-4 opacity-70 rotate-90 shrink-0" aria-hidden="true" />
+          <Wifi className="w-4 h-4 opacity-75 rotate-90 shrink-0" aria-hidden="true" />
         </div>
 
-        <div className="my-3 flex items-center gap-3">
-          <svg width="32" height="24" viewBox="0 0 32 24" fill="none" aria-hidden="true" className="opacity-85 shrink-0">
-            <rect x="0.5" y="0.5" width="31" height="23" rx="4" stroke="currentColor" strokeOpacity="0.45" fill="currentColor" fillOpacity="0.12" />
-            <path d="M10 1V23M22 1V23M1 9H10M22 9H31M1 15H10M22 15H31" stroke="currentColor" strokeOpacity="0.35" />
+        <div className="relative my-3 flex items-center gap-3">
+          <svg width="34" height="24" viewBox="0 0 34 24" fill="none" aria-hidden="true" className="opacity-90 shrink-0">
+            <rect
+              x="0.5"
+              y="0.5"
+              width="33"
+              height="23"
+              rx="4.5"
+              stroke="currentColor"
+              strokeOpacity="0.45"
+              fill="currentColor"
+              fillOpacity="0.14"
+            />
+            <path
+              d="M11 1V23M23 1V23M1 8.5H11M23 8.5H33M1 15.5H11M23 15.5H33"
+              stroke="currentColor"
+              strokeOpacity="0.38"
+            />
           </svg>
-          <span className="font-mono text-sm tracking-wider opacity-90 tabular-nums truncate">
-            •••• •••• {card.last4}
+          <span className="font-mono text-sm tracking-[0.18em] opacity-90 tabular-nums truncate">
+            •••• {card.last4}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-4 text-xs opacity-80">
-          <span className="truncate">{holderName}</span>
-          {card.mode === 'credit' && (
-            <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-              Fecha {String(card.closingDay).padStart(2, '0')} · Vence {String(card.dueDay).padStart(2, '0')}
-            </span>
-          )}
+        <div className="relative flex items-center justify-between gap-4 text-xs opacity-85">
+          <div className="min-w-0">
+            <p className="truncate font-medium">{holderName}</p>
+            {card.mode === 'credit' && (
+              <p className="font-mono tabular-nums text-[11px] opacity-75 mt-0.5">
+                Fecha {String(card.closingDay).padStart(2, '0')} · Vence {String(card.dueDay).padStart(2, '0')}
+              </p>
+            )}
+          </div>
+          <BrandBadge brand={card.brand} />
         </div>
       </div>
 
-      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+      <div className="px-2.5 pb-2 pt-1 space-y-3 flex-1 flex flex-col justify-between">
         {card.mode === 'credit' ? (
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2 text-xs">
               <span className="text-slate-500">Fatura atual</span>
-              <span className="font-mono tabular-nums font-semibold text-slate-900">
-                {formatCents(card.usedCents, currency)}
+              <span className="font-mono tabular-nums text-sm font-semibold text-slate-900">
+                {formatCents(card.usedCents, currency, false, hideValues)}
               </span>
             </div>
             <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
               <div
-                className={`h-full transition-all duration-200 ${
-                  usagePct >= 85 ? 'bg-red-600' : usagePct >= 60 ? 'bg-amber-600' : 'bg-emerald-700'
+                className={`h-full rounded-full transition-all duration-200 ${
+                  usagePct >= 85 ? 'bg-rose-600' : usagePct >= 60 ? 'bg-amber-500' : 'bg-indigo-600'
                 }`}
                 style={{ width: `${usagePct}%` }}
               />
             </div>
             <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
               <span className="font-mono tabular-nums truncate">
-                Livre: {formatCents(availableCents, currency)}
+                Livre: {formatCents(availableCents, currency, false, hideValues)}
               </span>
               <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-                {usagePct}% de {formatCents(card.limitCents, currency, true)}
+                {usagePct}% de {formatCents(card.limitCents, currency, true, hideValues)}
               </span>
             </div>
           </div>
         ) : (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 py-1">
             Cartão de débito vinculado diretamente ao saldo da conta.
           </p>
         )}
 
-        {(onEdit || (onPayInvoice && card.mode === 'credit' && card.usedCents > 0)) && (
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-            {onEdit ? (
-              <button
-                type="button"
-                onClick={onEdit}
-                className="min-h-[44px] sm:min-h-[36px] px-2 -ml-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                Editar cartão
-              </button>
-            ) : (
-              <span />
-            )}
+        {(onEdit || onQuickExpense || (onPayInvoice && card.mode === 'credit' && card.usedCents > 0)) && (
+          <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={onEdit}
+                  className="min-h-[40px] sm:min-h-[36px] px-1 -ml-1 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Editar
+                </button>
+              )}
+              {onQuickExpense && card.mode === 'credit' && (
+                <button
+                  type="button"
+                  onClick={onQuickExpense}
+                  className="min-h-[40px] sm:min-h-[36px] inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Lançar</span>
+                </button>
+              )}
+            </div>
             {onPayInvoice && card.mode === 'credit' && card.usedCents > 0 && (
               <button
                 type="button"
                 onClick={onPayInvoice}
-                className="min-h-[44px] sm:min-h-[36px] px-3.5 py-2 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 Pagar fatura
               </button>

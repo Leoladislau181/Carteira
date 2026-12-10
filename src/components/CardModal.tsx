@@ -174,7 +174,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex.: Ultravioleta, Itaú Black"
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
 
@@ -191,7 +191,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
               value={last4}
               onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
               placeholder="4821"
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
         </div>
@@ -205,7 +205,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
               id="card-brand"
               value={brand}
               onChange={(e) => setBrand(e.target.value as CardBrand)}
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             >
               {(Object.keys(CARD_BRAND_LABELS) as CardBrand[]).map((key) => (
                 <option key={key} value={key}>
@@ -223,7 +223,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
               id="card-theme"
               value={theme}
               onChange={(e) => setTheme(e.target.value as CardTheme)}
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             >
               {THEMES.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -247,7 +247,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
                   inputMode="decimal"
                   value={limitInput}
                   onChange={(e) => setLimitInput(e.target.value)}
-                  className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                  className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                 />
               </div>
               {!card && (
@@ -261,7 +261,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
                     inputMode="decimal"
                     value={usedInput}
                     onChange={(e) => setUsedInput(e.target.value)}
-                    className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                    className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                   />
                 </div>
               )}
@@ -279,7 +279,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
                   max={31}
                   value={closingDay}
                   onChange={(e) => setClosingDay(Number(e.target.value))}
-                  className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                  className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                 />
               </div>
               <div>
@@ -293,7 +293,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
                   max={31}
                   value={dueDay}
                   onChange={(e) => setDueDay(Number(e.target.value))}
-                  className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                  className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                 />
               </div>
             </div>
@@ -308,7 +308,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
             id="card-account"
             value={linkedAccountId}
             onChange={(e) => setLinkedAccountId(e.target.value)}
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           >
             <option value="">Sem conta vinculada</option>
             {accounts.map((acc) => (
@@ -350,7 +350,7 @@ export function CardModal({ open, card, accounts, onClose, onSave, onDelete }: C
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Salvando...' : 'Salvar cartão'}
             </button>

@@ -99,7 +99,7 @@ export function GoalModal({ open, goal, onClose, onSave, onDelete }: GoalModalPr
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ex.: Reserva de Emergência, Viagem"
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           />
         </div>
 
@@ -115,7 +115,7 @@ export function GoalModal({ open, goal, onClose, onSave, onDelete }: GoalModalPr
               required
               value={targetInput}
               onChange={(e) => setTargetInput(e.target.value)}
-              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
 
@@ -130,7 +130,7 @@ export function GoalModal({ open, goal, onClose, onSave, onDelete }: GoalModalPr
                 inputMode="decimal"
                 value={currentInput}
                 onChange={(e) => setCurrentInput(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+                className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               />
             </div>
           )}
@@ -145,7 +145,7 @@ export function GoalModal({ open, goal, onClose, onSave, onDelete }: GoalModalPr
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           />
         </div>
 
@@ -180,7 +180,7 @@ export function GoalModal({ open, goal, onClose, onSave, onDelete }: GoalModalPr
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer disabled:opacity-60"
             >
               {saving ? 'Salvando...' : 'Salvar meta'}
             </button>
@@ -273,7 +273,7 @@ export function GoalMoveModal({
             value={amountInput}
             onChange={(e) => setAmountInput(e.target.value)}
             placeholder="0,00"
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           />
         </div>
 
@@ -285,7 +285,7 @@ export function GoalMoveModal({
             id="goal-move-acc"
             value={accountId}
             onChange={(e) => setAccountId(e.target.value)}
-            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+            className="w-full px-3 py-2 min-h-[44px] text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
           >
             <option value="">Apenas atualizar saldo da meta</option>
             {accounts.map((acc) => (
@@ -313,7 +313,7 @@ export function GoalMoveModal({
           <button
             type="submit"
             disabled={saving}
-            className="px-4 py-2 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-60"
+            className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer disabled:opacity-60"
           >
             {saving ? 'Confirmando...' : direction === 'deposit' ? 'Guardar valor' : 'Confirmar resgate'}
           </button>

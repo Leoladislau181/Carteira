@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Download, Plus, Search } from 'lucide-react';
-import { exportTransactionsCSV, formatCents, formatDateBR, formatFullDateBR } from '../../lib/format';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Download, Plus, Search, X } from 'lucide-react';
+import { groupTransactionsByDate } from '../../lib/dateGrouping';
+import { exportTransactionsCSV, formatCents } from '../../lib/format';
 import type {
   CurrencyCode,
   TransactionType,
@@ -12,6 +13,9 @@ import type {
 interface TransactionsViewProps {
   currency: CurrencyCode;
   selectedMonth: string;
+  hideValues: boolean;
+  categoryFilter: string;
+  onCategoryFilterChange: (category: string) => void;
   accounts: WalletAccount[];
   cards: WalletCard[];
   transactions: WalletTransaction[];
@@ -22,6 +26,9 @@ interface TransactionsViewProps {
 export function TransactionsView({
   currency,
   selectedMonth,
+  hideValues,
+  categoryFilter,
+  onCategoryFilterChange,
   accounts,
   cards,
   transactions,
@@ -36,11 +43,18 @@ export function TransactionsView({
   const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a.name])), [accounts]);
   const cardMap = useMemo(() => new Map(cards.map((c) => [c.id, `${c.name} •••• ${c.last4}`])), [cards]);
 
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>();
+    for (const tx of transactions) set.add(tx.category);
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [transactions]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return transactions.filter((tx) => {
       if (onlySelectedMonth && !tx.date.startsWith(selectedMonth)) return false;
       if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+      if (categoryFilter !== 'all' && tx.category !== categoryFilter) return false;
       if (sourceFilter !== 'all') {
         if (sourceFilter.startsWith('acc:')) {
           const id = sourceFilter.slice(4);
@@ -56,7 +70,9 @@ export function TransactionsView({
       }
       return true;
     });
-  }, [transactions, onlySelectedMonth, selectedMonth, typeFilter, sourceFilter, search]);
+  }, [transactions, onlySelectedMonth, selectedMonth, typeFilter, categoryFilter, sourceFilter, search]);
+
+  const groupedByDate = useMemo(() => groupTransactionsByDate(filtered), [filtered]);
 
   const totalFilteredIn = filtered
     .filter((t) => t.type === 'income')
@@ -66,10 +82,10 @@ export function TransactionsView({
     .reduce((sum, t) => sum + t.amountCents, 0);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
+    <div className="space-y-5">
+      <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 p-1 bg-slate-100/90 rounded-xl overflow-x-auto no-scrollbar">
             {(
               [
                 { value: 'all', label: 'Todos' },
@@ -82,9 +98,9 @@ export function TransactionsView({
                 key={tab.value}
                 type="button"
                 onClick={() => setTypeFilter(tab.value)}
-                className={`min-h-[38px] px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 flex-1 sm:flex-initial ${
+                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 flex-1 sm:flex-initial ${
                   typeFilter === tab.value
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-indigo-700 shadow-xs font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -97,9 +113,9 @@ export function TransactionsView({
             <button
               type="button"
               onClick={() => setOnlySelectedMonth((v) => !v)}
-              className={`min-h-[40px] px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap flex-1 sm:flex-initial ${
+              className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium rounded-xl border transition-colors cursor-pointer whitespace-nowrap flex-1 sm:flex-initial ${
                 onlySelectedMonth
-                  ? 'border-slate-900 bg-slate-900 text-white'
+                  ? 'border-indigo-600 bg-indigo-600 text-white'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -110,7 +126,7 @@ export function TransactionsView({
               type="button"
               onClick={() => exportTransactionsCSV(filtered, accounts, cards, currency)}
               disabled={filtered.length === 0}
-              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-40"
+              className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-40"
             >
               <Download className="w-3.5 h-3.5" />
               Exportar CSV
@@ -119,23 +135,23 @@ export function TransactionsView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-7 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <div className="md:col-span-5 relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por descrição, categoria ou observação..."
-              className="w-full min-h-[44px] pl-9 pr-3 py-2 text-base sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              placeholder="Buscar descrição ou nota..."
+              className="w-full min-h-[44px] pl-10 pr-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             />
           </div>
 
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <select
               aria-label="Filtrar por conta ou cartão"
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700"
+              className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
             >
               <option value="all">Todas as contas e cartões</option>
               {accounts.map((acc) => (
@@ -150,156 +166,147 @@ export function TransactionsView({
               ))}
             </select>
           </div>
+
+          <div className="md:col-span-3">
+            <select
+              aria-label="Filtrar por categoria"
+              value={categoryFilter}
+              onChange={(e) => onCategoryFilterChange(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
+            >
+              <option value="all">Todas as categorias</option>
+              {availableCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-          <span>
-            {filtered.length} {filtered.length === 1 ? 'lançamento' : 'lançamentos'}
-          </span>
+          <div className="flex items-center gap-2">
+            <span>
+              {filtered.length} {filtered.length === 1 ? 'lançamento' : 'lançamentos'}
+            </span>
+            {categoryFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => onCategoryFilterChange('all')}
+                className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-700 font-medium cursor-pointer"
+              >
+                <span aria-hidden="true">·</span>
+                <span>Categoria: {categoryFilter}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
           <div className="flex items-center gap-3 font-mono tabular-nums">
             <span>
-              Entradas: <strong className="text-emerald-700">{formatCents(totalFilteredIn, currency)}</strong>
+              Entradas:{' '}
+              <strong className="text-emerald-600">
+                {formatCents(totalFilteredIn, currency, false, hideValues)}
+              </strong>
             </span>
             <span aria-hidden="true" className="text-slate-300">·</span>
             <span>
-              Saídas: <strong className="text-slate-900">{formatCents(totalFilteredOut, currency)}</strong>
+              Saídas:{' '}
+              <strong className="text-slate-900">
+                {formatCents(totalFilteredOut, currency, false, hideValues)}
+              </strong>
             </span>
           </div>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        {filtered.length === 0 ? (
-          <div className="p-8 sm:p-10 text-center space-y-3">
-            <p className="text-sm text-slate-600">
-              Nenhum lançamento corresponde aos filtros atuais.
-            </p>
-            <button
-              type="button"
-              onClick={onAddTransaction}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Registrar lançamento
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* Mobile stacked tap-list (no horizontal scroll) */}
-            <div className="md:hidden divide-y divide-slate-100">
-              {filtered.map((tx) => {
-                const sourceLabel = tx.cardId
-                  ? cardMap.get(tx.cardId) ?? 'Cartão'
-                  : tx.type === 'transfer'
-                    ? `${accountMap.get(tx.accountId) ?? 'Origem'} → ${accountMap.get(tx.toAccountId) ?? 'Destino'}`
-                    : accountMap.get(tx.accountId) ?? 'Conta';
+      {filtered.length === 0 ? (
+        <div className="surface-card rounded-2xl p-8 sm:p-10 text-center space-y-3">
+          <p className="text-sm text-slate-600">
+            Nenhum lançamento corresponde aos filtros atuais.
+          </p>
+          <button
+            type="button"
+            onClick={onAddTransaction}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition-colors cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Registrar lançamento
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {groupedByDate.map((group) => (
+            <section key={group.date} className="surface-card rounded-2xl overflow-hidden">
+              <div className="px-4 sm:px-6 py-2.5 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-700">{group.label}</span>
+                <span className="text-slate-400 font-mono tabular-nums">
+                  {group.items.length} {group.items.length === 1 ? 'movimento' : 'movimentos'}
+                </span>
+              </div>
 
-                return (
-                  <button
-                    key={tx.id}
-                    type="button"
-                    onClick={() => onEditTransaction(tx)}
-                    className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-left active:bg-slate-50 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                          tx.type === 'income'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-slate-100 text-slate-700'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {tx.type === 'income' ? (
-                          <ArrowDownLeft className="w-4 h-4" />
-                        ) : (
-                          <ArrowUpRight className="w-4 h-4" />
-                        )}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-900 truncate">{tx.description}</p>
-                        <p className="text-xs text-slate-500 truncate">
-                          {tx.category} · {sourceLabel} · {formatDateBR(tx.date)}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className={`font-mono tabular-nums text-sm font-medium whitespace-nowrap shrink-0 ${
-                        tx.type === 'income'
-                          ? 'text-emerald-700'
-                          : tx.type === 'transfer'
-                            ? 'text-slate-600'
-                            : 'text-slate-900'
-                      }`}
+              <div className="divide-y divide-slate-100">
+                {group.items.map((tx) => {
+                  const sourceLabel = tx.cardId
+                    ? cardMap.get(tx.cardId) ?? 'Cartão'
+                    : tx.type === 'transfer'
+                      ? `${accountMap.get(tx.accountId) ?? 'Origem'} → ${accountMap.get(tx.toAccountId) ?? 'Destino'}`
+                      : accountMap.get(tx.accountId) ?? 'Conta';
+
+                  return (
+                    <button
+                      key={tx.id}
+                      type="button"
+                      onClick={() => onEditTransaction(tx)}
+                      className="w-full min-h-[64px] px-4 sm:px-6 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50/90 active:bg-slate-100/70 transition-colors cursor-pointer"
                     >
-                      {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
-                      {formatCents(tx.amountCents, currency)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Desktop table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
-                    <th className="py-3 px-5">Data</th>
-                    <th className="py-3 px-4">Descrição</th>
-                    <th className="py-3 px-4">Categoria</th>
-                    <th className="py-3 px-4">Conta / Cartão</th>
-                    <th className="py-3 px-5 text-right">Valor</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {filtered.map((tx) => {
-                    const sourceLabel = tx.cardId
-                      ? cardMap.get(tx.cardId) ?? 'Cartão'
-                      : tx.type === 'transfer'
-                        ? `${accountMap.get(tx.accountId) ?? 'Origem'} → ${accountMap.get(tx.toAccountId) ?? 'Destino'}`
-                        : accountMap.get(tx.accountId) ?? 'Conta';
-
-                    return (
-                      <tr
-                        key={tx.id}
-                        onClick={() => onEditTransaction(tx)}
-                        className="hover:bg-slate-50 transition-colors cursor-pointer"
-                      >
-                        <td className="py-3 px-5 font-mono tabular-nums text-xs text-slate-500 whitespace-nowrap">
-                          {formatFullDateBR(tx.date)}
-                        </td>
-                        <td className="py-3 px-4">
-                          <p className="font-medium text-slate-900">{tx.description}</p>
-                          {tx.notes && <p className="text-xs text-slate-500 truncate max-w-xs">{tx.notes}</p>}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
-                          {tx.category}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
-                          {sourceLabel}
-                        </td>
-                        <td
-                          className={`py-3 px-5 text-right font-mono tabular-nums font-medium whitespace-nowrap ${
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                             tx.type === 'income'
-                              ? 'text-emerald-700'
+                              ? 'bg-emerald-50 text-emerald-600'
                               : tx.type === 'transfer'
-                                ? 'text-slate-600'
-                                : 'text-slate-900'
+                                ? 'bg-indigo-50 text-indigo-600'
+                                : 'bg-slate-100 text-slate-700'
                           }`}
+                          aria-hidden="true"
                         >
-                          {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
-                          {formatCents(tx.amountCents, currency)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </div>
+                          {tx.type === 'income' ? (
+                            <ArrowDownLeft className="w-4 h-4" />
+                          ) : tx.type === 'transfer' ? (
+                            <ArrowLeftRight className="w-4 h-4" />
+                          ) : (
+                            <ArrowUpRight className="w-4 h-4" />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900 truncate">{tx.description}</p>
+                          <p className="text-xs text-slate-500 truncate mt-0.5">
+                            {tx.category} · {sourceLabel}
+                            {tx.notes ? ` · ${tx.notes}` : ''}
+                          </p>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`font-mono tabular-nums text-sm font-semibold whitespace-nowrap shrink-0 ${
+                          tx.type === 'income'
+                            ? 'text-emerald-600'
+                            : tx.type === 'transfer'
+                              ? 'text-indigo-600'
+                              : 'text-slate-900'
+                        }`}
+                      >
+                        {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
+                        {formatCents(tx.amountCents, currency, false, hideValues)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

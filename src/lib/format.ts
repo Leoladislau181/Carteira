@@ -6,7 +6,13 @@ const CURRENCY_LOCALES: Record<CurrencyCode, string> = {
   EUR: 'de-DE',
 };
 
-export function formatCents(cents: number, currency: CurrencyCode = 'BRL', compact = false): string {
+export function formatCents(
+  cents: number,
+  currency: CurrencyCode = 'BRL',
+  compact = false,
+  masked = false,
+): string {
+  if (masked) return '••••••';
   const value = cents / 100;
   return new Intl.NumberFormat(CURRENCY_LOCALES[currency], {
     style: 'currency',
